@@ -19,6 +19,16 @@ python -m panel_control_server send <entry> <command> [json]   # e.g. send e1 br
 python -m panel_control_server unbind <entry>      # new passphrase = unbind; prints the new token
 ```
 
+Test hooks (simulator only, never in `core/`):
+
+```
+python -m panel_control_server run --request-log FILE   # appends "METHOD path?query auth=... body=..." and "dev=..." per contract request, "CLIENT-ERROR <endpoint> <status>" when a request got 400/404
+python -m panel_control_server enable <entry> [id ...]  # pin the enabled capabilities (applied at every hello); no ids = catalog defaults
+python -m panel_control_server fault <endpoint> '<json>' # scripted replies, consumed in order; [] clears
+```
+
+A fault entry is an object with any of: `status`/`body` (static reply, core not consulted), `patch` (deep-merged into the real 200 reply, e.g. `{"heartbeat_s":2}`), `delay` (seconds), `nowait` (long poll answers at once), `times` (default 1, `null` = forever).
+
 Commands are the contract's writable capabilities: `brightness`, `warmth` (number), `keep_awake` (boolean), `refresh_screen`, `sleep` (no argument).
 
 Tests: `.venv/bin/python -m pytest -q`. Protocol tests run against the core directly and over HTTP against the aiohttp server, with responses validated against `contract/schema` and the fixtures.

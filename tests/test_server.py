@@ -43,3 +43,29 @@ async def test_admin_rejects_non_loopback(aiohttp_client):
     client = await aiohttp_client(create_app())
     with patch("panel_control_server.server.LOOPBACK", ()):
         assert (await client.get("/_sim/devices")).status == 403
+
+
+async def test_sim_request_log_enable_and_faults(aiohttp_client, tmp_path):
+    log = tmp_path / "req.log"
+    client = await aiohttp_client(create_app(tmp_path / "s.json", log))
+    pair = await (await client.post("/_sim/pair")).json()
+
+    async def send(method, endpoint, headers, query, body):
+        r = await client.request(method, f"/api/panel_control/{endpoint}", headers=headers, params=query, json=body)
+        return r.status, await r.text()
+
+    dev = FakeDevice(send, pair["token"])
+    await client.post("/_sim/enable", json={"entry": "e1", "enabled": ["brightness"]})
+    await client.post("/_sim/fault", json={"endpoint": "hello", "faults": [
+        {"status": 429, "body": {"error": "locked_out"}}, {"patch": {"heartbeat_s": 2}, "times": None}]})
+    assert (await dev.hello())[0] == 429
+    status, body, _ = await dev.hello()
+    assert status == 200 and body["heartbeat_s"] == 2 and body["config"]["enabled"] == ["brightness"]
+    assert (await dev.hello())[1]["heartbeat_s"] == 2  # times null = forever
+    text = log.read_text()
+    assert f"POST /api/panel_control/hello auth=Bearer {pair['token']} body=" in text
+    assert f"dev={DEV}\n" in text and "CLIENT-ERROR" not in text
+    await dev.state({"battery_level": 5, "brightness": 7})
+    assert (await (await client.get("/_sim/state")).json()) == {"e1": {"brightness": 7}}
+    await client.post("/_sim/fault", json={"endpoint": "commands", "faults": {"nowait": True}})
+    assert (await dev.commands(wait=30))[1]["commands"] == []
