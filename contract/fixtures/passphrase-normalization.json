@@ -1,0 +1,11 @@
+[
+  {"input": "maple-orbit-tiger-quilt", "normalized": "mapleorbittigerquilt"},
+  {"input": " Maple Orbit-TIGER  quilt ", "normalized": "mapleorbittigerquilt"},
+  {"input": "MAPLE-ORBIT-TIGER-QUILT", "normalized": "mapleorbittigerquilt"},
+  {"input": "maple  orbit   tiger quilt", "normalized": "mapleorbittigerquilt"},
+  {"input": "maple\torbit\ttiger\tquilt", "normalized": "mapleorbittigerquilt"},
+  {"input": "maple-orbit-tiger-quilt\n", "normalized": "mapleorbittigerquilt"},
+  {"input": "maple orbit tiger quilt", "normalized": "mapleorbittigerquilt"},
+  {"input": "maple - orbit -tiger- quilt", "normalized": "mapleorbittigerquilt"},
+  {"input": "\r\n  Maple-Orbit Tiger-Quilt\t", "normalized": "mapleorbittigerquilt"}
+]
