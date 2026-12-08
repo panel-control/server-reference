@@ -7,8 +7,8 @@ from .runtime import CATALOG
 
 MAX_STR = 200
 MAX_TIME = 4102444800  # year 2100
-_DEVICE_REQ = ("name", "manufacturer", "model", "sw_version")
-_DEVICE_OPT = ("hw_version", "mac", "serial_number")
+_DEVICE_REQ = ("manufacturer", "model", "sw_version")
+_DEVICE_OPT = ("name", "hw_version", "mac", "serial_number")
 SAFE_DEVICE = ("name", "manufacturer", "model", "sw_version", "hw_version", "mac")
 
 

@@ -306,3 +306,10 @@ def test_other_commands_keep_300s_and_sleep_requeues():
     assert rt.take_commands() == []
     rt.queue_command("sleep", None)
     assert [c["capability"] for c in rt.take_commands()] == ["sleep"]
+
+
+def test_hello_without_device_name_validates():
+    from panel_control_server.core.validation import validate_hello
+    h = {"contract": 2, "agent_version": "1", "capabilities": [],
+         "device": {"manufacturer": "b", "model": "c", "sw_version": "d"}}
+    assert validate_hello(h) is None

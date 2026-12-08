@@ -281,3 +281,15 @@ async def test_host_hooks(setup):
     assert calls[:2] == [("bound", "e1", DEV), ("hello", "e1", "enabled=battery_level")]
     assert h["config"]["enabled"] == ["battery_level"]
     assert calls[-1] == ("state", "e1", {"battery_level": 7})
+
+
+async def test_hello_without_device_name_ok(setup):
+    # contract 2.1.0: device.name is optional; hosts fall back to model
+    for fixture in ("hello-ey21", "hello-empty-capabilities"):
+        h = json.loads((CONTRACT / "fixtures" / "valid" / f"{fixture}.json").read_text())
+        h["device"].pop("name", None)
+        assert (await setup.dev.hello(h))[0] == 200
+    assert (await setup.dev.hello(_hello_with()))[0] == 200
+    bad = _hello_with()
+    bad["device"]["name"] = 5
+    assert (await setup.dev.hello(bad))[0] == 400
